@@ -1,0 +1,80 @@
+#include <L298N.h>
+
+// Motor A pins
+const unsigned int IN1 = 7;
+const unsigned int IN2 = 8;
+const unsigned int ENA = 9;
+
+// Motor B pins
+const unsigned int IN3 = 10;
+const unsigned int IN4 = 11;
+const unsigned int ENB = 3;
+
+// Ultrasonic sensor pins
+const unsigned int TRIG = 12;
+const unsigned int ECHO = 13;
+
+// Create motor instances
+L298N motorA(ENA, IN1, IN2);
+L298N motorB(ENB, IN3, IN4);
+
+void setup()
+{
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  motorA.setSpeed(120);
+  motorB.setSpeed(120);
+}
+
+long getDistance()
+{
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  long duration = pulseIn(ECHO, HIGH);
+  return duration * 0.034 / 2;
+}
+
+void turnAround()
+{
+  motorA.stop();
+  motorB.stop();
+  delay(300);
+
+  // Switch to turn speed
+  motorA.setSpeed(160);
+  motorB.setSpeed(160);
+
+  motorA.forward();
+  motorB.backward();
+  delay(600);
+
+  motorA.stop();
+  motorB.stop();
+  delay(300);
+
+  // Restore forward speed
+  motorA.setSpeed(120);
+  motorB.setSpeed(120);
+}
+
+void loop()
+{
+  long distance = getDistance();
+
+  if (distance > 0 && distance <= 20)
+  {
+    turnAround();
+  }
+  else
+  {
+    motorA.forward();
+    motorB.forward();
+  }
+
+  delay(100);
+}
